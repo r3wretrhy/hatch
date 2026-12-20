@@ -12,6 +12,7 @@ from hatchling.metadata.utils import (
     is_valid_project_name,
     normalize_project_name,
     normalize_requirement,
+    split_import_name_annotation,
 )
 from hatchling.plugin.manager import PluginManagerBound
 from hatchling.utils.constants import DEFAULT_CONFIG_FILE
@@ -1390,7 +1391,9 @@ class CoreMetadata:
 
             self._import_names = sorted(import_names)
 
-            if set(self._import_names) & set(self.import_namespaces):
+            if {split_import_name_annotation(name)[0] for name in self._import_names} & {
+                split_import_name_annotation(name)[0] for name in self.import_namespaces
+            }:
                 message = "Fields `project.import-names` and `project.import-namespaces` cannot contain the same name"
                 raise ValueError(message)
 
@@ -1425,7 +1428,9 @@ class CoreMetadata:
             self._import_namespaces = sorted(import_namespaces)
 
             import_names = self.import_names
-            if import_names is not None and set(import_names) & set(self._import_namespaces):
+            if import_names is not None and {split_import_name_annotation(name)[0] for name in import_names} & {
+                split_import_name_annotation(name)[0] for name in self._import_namespaces
+            }:
                 message = "Fields `project.import-names` and `project.import-namespaces` cannot contain the same name"
                 raise ValueError(message)
 

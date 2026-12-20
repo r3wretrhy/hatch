@@ -209,7 +209,9 @@ def project_metadata_from_core_metadata(core_metadata: str) -> dict[str, Any]:
     if (import_namespaces := message.get_all("Import-Namespace")) is not None:
         metadata["import-namespaces"] = import_namespaces
 
-    if set(metadata.get("import-names", [])) & set(metadata.get("import-namespaces", [])):
+    if {split_import_name_annotation(name)[0] for name in metadata.get("import-names", [])} & {
+        split_import_name_annotation(name)[0] for name in metadata.get("import-namespaces", [])
+    }:
         error_message = "Import-Name and Import-Namespace fields cannot contain the same name"
         raise ValueError(error_message)
 

@@ -255,6 +255,27 @@ Import-Namespace: pytest
         with pytest.raises(ValueError, match="^Import-Name and Import-Namespace fields cannot contain the same name$"):
             project_metadata_from_core_metadata(core_metadata)
 
+    @pytest.mark.parametrize(
+        ("import_name", "import_namespace"),
+        [
+            ("pytest; private", "pytest"),
+            ("pytest", "pytest; private"),
+            ("pytest ; private", "pytest;private"),
+        ],
+    )
+    def test_import_names_and_import_namespaces_conflict_with_private_annotation(
+        self, import_name, import_namespace
+    ):
+        core_metadata = f"""\
+Metadata-Version: {LATEST_METADATA_VERSION}
+Name: My.App
+Version: 0.1.0
+Import-Name: {import_name}
+Import-Namespace: {import_namespace}
+"""
+        with pytest.raises(ValueError, match="^Import-Name and Import-Namespace fields cannot contain the same name$"):
+            project_metadata_from_core_metadata(core_metadata)
+
 
 @pytest.mark.parametrize("constructor", [get_core_metadata_constructors()["1.2"]])
 class TestCoreMetadataV12:
