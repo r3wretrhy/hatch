@@ -36,6 +36,16 @@ class TestRoot:
         path = os.path.dirname(os.path.dirname(str(isolation)))
         assert context.format("foo {root:parent:parent}") == f"foo {path}"
 
+    def test_parent_trailing_separator(self, isolation):
+        context = Context(f"{isolation}{os.sep}")
+        path = os.path.dirname(str(isolation))
+        assert context.format("foo {root:parent}") == f"foo {path}"
+
+    def test_parent_parent_trailing_separator(self, isolation):
+        context = Context(f"{isolation}{os.sep}")
+        path = os.path.dirname(os.path.dirname(str(isolation)))
+        assert context.format("foo {root:parent:parent}") == f"foo {path}"
+
     def test_uri(self, isolation, uri_slash_prefix):
         context = Context(isolation)
         normalized_path = str(isolation).replace(os.sep, "/")
