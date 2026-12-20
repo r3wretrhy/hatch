@@ -161,8 +161,9 @@ class TestRawName:
         with pytest.raises(TypeError, match="Field `project.name` must be a string"):
             _ = metadata.core.raw_name
 
-    def test_invalid(self, isolation):
-        metadata = ProjectMetadata(str(isolation), None, {"project": {"name": "my app"}})
+    @pytest.mark.parametrize("name", ["my app", "my-app\n"])
+    def test_invalid(self, isolation, name):
+        metadata = ProjectMetadata(str(isolation), None, {"project": {"name": name}})
 
         with pytest.raises(
             ValueError,
@@ -1255,13 +1256,14 @@ class TestOptionalDependencies:
         with pytest.raises(TypeError, match="Field `project.optional-dependencies` must be a table"):
             _ = metadata.core.optional_dependencies
 
-    def test_invalid_name(self, isolation):
-        metadata = ProjectMetadata(str(isolation), None, {"project": {"optional-dependencies": {"foo/bar": []}}})
+    @pytest.mark.parametrize("name", ["foo/bar", "foo\n"])
+    def test_invalid_name(self, isolation, name):
+        metadata = ProjectMetadata(str(isolation), None, {"project": {"optional-dependencies": {name: []}}})
 
         with pytest.raises(
             ValueError,
             match=(
-                "Optional dependency group `foo/bar` of field `project.optional-dependencies` must only contain "
+                f"Optional dependency group `{name}` of field `project.optional-dependencies` must only contain "
                 "ASCII letters/digits, underscores, hyphens, and periods, and must begin and end with "
                 "ASCII letters/digits."
             ),
