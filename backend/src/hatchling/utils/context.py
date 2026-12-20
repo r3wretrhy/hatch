@@ -28,8 +28,9 @@ class ContextFormatter(ABC):
 
     @classmethod
     def format_path(cls, path: str, modifier: str) -> str:
+        path = os.path.normpath(path)
         if not modifier:
-            return os.path.normpath(path)
+            return path
 
         modifiers = modifier.split(":")[::-1]
         while modifiers and modifiers[-1] == "parent":
