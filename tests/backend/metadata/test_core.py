@@ -1533,6 +1533,37 @@ class TestImportNamespaces:
         ):
             _ = metadata2.core.import_namespaces
 
+    @pytest.mark.parametrize(
+        ("import_names", "import_namespaces"),
+        [
+            (["pytest; private", "foo"], ["bar", "pytest"]),
+            (["pytest", "foo"], ["bar", "pytest; private"]),
+            (["pytest ; private"], ["pytest;private"]),
+        ],
+    )
+    def test_duplicate_with_private_annotation(self, isolation, import_names, import_namespaces):
+        metadata = ProjectMetadata(
+            str(isolation),
+            None,
+            {"project": {"import-names": import_names, "import-namespaces": import_namespaces}},
+        )
+        with pytest.raises(
+            ValueError,
+            match="Fields `project.import-names` and `project.import-namespaces` cannot contain the same name",
+        ):
+            _ = metadata.core.import_names
+
+        metadata2 = ProjectMetadata(
+            str(isolation),
+            None,
+            {"project": {"import-names": import_names, "import-namespaces": import_namespaces}},
+        )
+        with pytest.raises(
+            ValueError,
+            match="Fields `project.import-names` and `project.import-namespaces` cannot contain the same name",
+        ):
+            _ = metadata2.core.import_namespaces
+
 
 class TestHook:
     def test_unknown(self, isolation):
